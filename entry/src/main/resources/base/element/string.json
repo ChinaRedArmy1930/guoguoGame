@@ -1,0 +1,7 @@
+{
+  "string": [
+    { "name": "module_desc", "value": "小屋数人" },
+    { "name": "EntryAbility_desc", "value": "看小人进进出出，算算屋里有几个人" },
+    { "name": "EntryAbility_label", "value": "小屋数人" }
+  ]
+}
