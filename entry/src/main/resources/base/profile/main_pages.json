@@ -1,6 +1,7 @@
 {
   "src": [
     "pages/Index",
-    "pages/GamePage"
+    "games/headcount/pages/HeadCountHome",
+    "games/headcount/pages/HeadCountGame"
   ]
 }

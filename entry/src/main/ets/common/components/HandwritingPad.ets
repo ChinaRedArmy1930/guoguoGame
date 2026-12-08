@@ -1,4 +1,5 @@
 import { DigitRecognizer, Point, RecognitionResult, Stroke } from '../model/DigitRecognizer';
+import { Colors, Sizes } from '../theme/Theme';
 
 /**
  * 手写板：小朋友用手指写数字，停笔一会儿后自动识别。
@@ -63,7 +64,7 @@ export struct HandwritingPad {
     this.ctx.stroke();
     this.ctx.setLineDash([]);
 
-    this.ctx.strokeStyle = '#33415C';
+    this.ctx.strokeStyle = Colors.textPrimary;
     this.ctx.lineWidth = 9;
     this.ctx.lineCap = 'round';
     this.ctx.lineJoin = 'round';
@@ -122,9 +123,9 @@ export struct HandwritingPad {
     Canvas(this.ctx)
       .width('100%')
       .height('100%')
-      .backgroundColor('#FFFFFF')
-      .borderRadius(20)
-      .border({ width: 2, color: '#D0D7E2' })
+      .backgroundColor(Colors.surface)
+      .borderRadius(Sizes.radiusPanel)
+      .border({ width: 2, color: Colors.border })
       .onReady(() => {
         this.redraw();
       })

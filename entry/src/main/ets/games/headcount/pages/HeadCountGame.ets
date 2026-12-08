@@ -3,9 +3,12 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { Stage } from '../model/RoundGenerator';
 import { Speed } from '../model/StageRenderer';
-import { DigitRecognizer, RecognitionResult } from '../model/DigitRecognizer';
 import { GameParams, RoundBundle } from '../model/GameParams';
-import { HandwritingPad } from '../components/HandwritingPad';
+import { DigitRecognizer, RecognitionResult } from '../../../common/model/DigitRecognizer';
+import { HandwritingPad } from '../../../common/components/HandwritingPad';
+import { AppTopBar } from '../../../common/components/AppTopBar';
+import { BigButton } from '../../../common/components/BigButton';
+import { Colors, Sizes } from '../../../common/theme/Theme';
 
 enum Phase {
   Ready = 0,
@@ -20,7 +23,7 @@ const ROUNDS_PER_SESSION = 5;
 
 @Entry
 @Component
-struct GamePage {
+struct HeadCountGame {
   @State phase: Phase = Phase.Ready;
   @State roundIndex: number = 0;
   @State score: number = 0;
@@ -157,28 +160,17 @@ struct GamePage {
   }
 
   @Builder
-  BigButton(text: string, color: string, action: () => void) {
-    Button(text)
-      .fontSize(22)
-      .fontWeight(FontWeight.Bold)
-      .height(56)
-      .layoutWeight(1)
-      .backgroundColor(color)
-      .borderRadius(28)
-      .onClick(action)
-  }
-
-  @Builder
   ReadyPanel() {
     Column({ space: 16 }) {
       Text('看好两扇门，小人会进进出出')
-        .fontSize(20)
-        .fontColor('#5C677D')
+        .fontSize(Sizes.fontBody)
+        .fontColor(Colors.textSecondary)
       Text('记住屋里还剩几个人！')
-        .fontSize(20)
-        .fontColor('#5C677D')
+        .fontSize(Sizes.fontBody)
+        .fontColor(Colors.textSecondary)
       Row() {
-        this.BigButton('开始', '#FF8C42', () => this.startAnimation(false))
+        BigButton({ text: '开始', color: Colors.primary, onTap: () => this.startAnimation(false) })
+          .layoutWeight(1)
       }
       .width('70%')
     }
@@ -191,13 +183,13 @@ struct GamePage {
     Column({ space: 10 }) {
       Row({ space: 12 }) {
         Text(this.hint)
-          .fontSize(18)
-          .fontColor('#5C677D')
+          .fontSize(Sizes.fontBody)
+          .fontColor(Colors.textSecondary)
           .layoutWeight(1)
         Text(this.recognizedText.length > 0 ? this.recognizedText : '?')
           .fontSize(40)
           .fontWeight(FontWeight.Bold)
-          .fontColor(this.recognizedText.length > 0 ? '#FF8C42' : '#C0C7D3')
+          .fontColor(this.recognizedText.length > 0 ? Colors.primary : Colors.textDisabled)
           .width(90)
           .textAlign(TextAlign.Center)
       }
@@ -212,20 +204,23 @@ struct GamePage {
         .width('100%')
 
       Row({ space: 16 }) {
-        this.BigButton('擦掉重写', '#8D99AE', () => {
-          this.clearSignal++;
-          this.recognizedText = '';
-          this.hint = '用手指在下面写出答案';
+        BigButton({
+          text: '擦掉重写',
+          color: Colors.neutral,
+          onTap: () => {
+            this.clearSignal++;
+            this.recognizedText = '';
+            this.hint = '用手指在下面写出答案';
+          }
         })
-        // 颜色随识别结果变化，所以不用按值传参的 BigButton
-        Button('就是它')
-          .fontSize(22)
-          .fontWeight(FontWeight.Bold)
-          .height(56)
           .layoutWeight(1)
-          .backgroundColor(this.recognizedText.length > 0 ? '#06D6A0' : '#B8E9DA')
-          .borderRadius(28)
-          .onClick(() => this.submit())
+        BigButton({
+          text: '就是它',
+          color: Colors.success,
+          enabled: this.recognizedText.length > 0,
+          onTap: () => this.submit()
+        })
+          .layoutWeight(1)
       }
       .width('100%')
     }
@@ -238,21 +233,26 @@ struct GamePage {
       Text(this.lastCorrect ? '答对啦！🎉' : '差一点点～')
         .fontSize(32)
         .fontWeight(FontWeight.Bold)
-        .fontColor(this.lastCorrect ? '#06D6A0' : '#EF476F')
+        .fontColor(this.lastCorrect ? Colors.success : Colors.danger)
       Text(`你写的是 ${this.lastAnswer}，屋里有 ${this.cur.round.answer()} 个人`)
-        .fontSize(20)
-        .fontColor('#33415C')
+        .fontSize(Sizes.fontBody)
+        .fontColor(Colors.textPrimary)
       Text(this.cur.round.formula())
-        .fontSize(20)
-        .fontColor('#5C677D')
+        .fontSize(Sizes.fontBody)
+        .fontColor(Colors.textSecondary)
         .textAlign(TextAlign.Center)
         .padding(12)
-        .backgroundColor('#F1F4F9')
+        .backgroundColor(Colors.surfaceMuted)
         .borderRadius(12)
       Row({ space: 16 }) {
-        this.BigButton('看回放', '#4D96FF', () => this.startAnimation(true))
-        this.BigButton(this.roundIndex + 1 >= ROUNDS_PER_SESSION ? '看成绩' : '下一题', '#FF8C42',
-          () => this.next())
+        BigButton({ text: '看回放', color: Colors.info, onTap: () => this.startAnimation(true) })
+          .layoutWeight(1)
+        BigButton({
+          text: this.roundIndex + 1 >= ROUNDS_PER_SESSION ? '看成绩' : '下一题',
+          color: Colors.primary,
+          onTap: () => this.next()
+        })
+          .layoutWeight(1)
       }
       .width('100%')
     }
@@ -266,13 +266,15 @@ struct GamePage {
       Text(`答对 ${this.score} / ${ROUNDS_PER_SESSION} 题`)
         .fontSize(32)
         .fontWeight(FontWeight.Bold)
-        .fontColor('#33415C')
+        .fontColor(Colors.textPrimary)
       Text(this.score === ROUNDS_PER_SESSION ? '太厉害了！⭐⭐⭐' : (this.score >= 3 ? '很棒！⭐⭐' : '继续加油！⭐'))
         .fontSize(24)
-        .fontColor('#FF8C42')
+        .fontColor(Colors.primary)
       Row({ space: 16 }) {
-        this.BigButton('再来一轮', '#FF8C42', () => this.restart())
-        this.BigButton('返回', '#8D99AE', () => router.back())
+        BigButton({ text: '再来一轮', color: Colors.primary, onTap: () => this.restart() })
+          .layoutWeight(1)
+        BigButton({ text: '返回', color: Colors.neutral, onTap: () => router.back() })
+          .layoutWeight(1)
       }
       .width('100%')
     }
@@ -282,23 +284,10 @@ struct GamePage {
 
   build() {
     Column() {
-      // 顶部栏
-      Row() {
-        Text('‹ 返回')
-          .fontSize(18)
-          .fontColor('#33415C')
-          .onClick(() => router.back())
-        Blank()
-        Text(`第 ${Math.min(this.roundIndex + 1, ROUNDS_PER_SESSION)} / ${ROUNDS_PER_SESSION} 题`)
-          .fontSize(18)
-          .fontColor('#33415C')
-        Blank()
-        Text(`⭐ ${this.score}`)
-          .fontSize(18)
-          .fontColor('#FF8C42')
-      }
-      .width('100%')
-      .padding({ left: 16, right: 16, top: 12, bottom: 8 })
+      AppTopBar({
+        title: `小屋数人 · 第 ${Math.min(this.roundIndex + 1, ROUNDS_PER_SESSION)} / ${ROUNDS_PER_SESSION} 题`,
+        rightText: `⭐ ${this.score}`
+      })
 
       // 舞台
       Canvas(this.ctx)
@@ -316,11 +305,11 @@ struct GamePage {
         } else if (this.phase === Phase.Playing) {
           Text('仔细看哦～ 👀')
             .fontSize(24)
-            .fontColor('#5C677D')
+            .fontColor(Colors.textSecondary)
         } else if (this.phase === Phase.Replay) {
           Text('回放：一步一步算一算')
             .fontSize(22)
-            .fontColor('#4D96FF')
+            .fontColor(Colors.info)
         } else if (this.phase === Phase.Answer) {
           this.AnswerPanel()
         } else if (this.phase === Phase.Result) {
@@ -336,6 +325,6 @@ struct GamePage {
     }
     .width('100%')
     .height('100%')
-    .backgroundColor('#FFF6E5')
+    .backgroundColor(Colors.bg)
   }
 }

@@ -1,5 +1,7 @@
 # 顺时针摩擦前额叶（HarmonyOS / ArkTS）
 
+给小学生的脑力小游戏合集。目前包含：
+- **小屋数人**：
 给小学生的“数小人”游戏：小人从 A、B 两扇门进进出出，最后用手指**手写**屋里还剩几个人。
 
 ## 规则
@@ -20,15 +22,28 @@
 ## 目录
 ```
 entry/src/main/ets/
-  pages/Index.ets              首页：选速度、选关卡
-  pages/GamePage.ets           游戏页：开始 → 动画 → 手写作答 → 结果/回放 → 成绩
-  components/HandwritingPad.ets 手写板（停笔 0.7 秒自动识别）
-  model/RoundGenerator.ets     出题（A/B 门规则、难度配置）
-  model/StageRenderer.ets      动画时间轴 + Canvas 绘制（画面完全由时间决定）
-  model/DigitRecognizer.ets    端侧手写数字识别（切分 → 28x28 栅格化 → MLP）
+  pages/Index.ets                    App 首页：选择游戏
+  common/                            所有游戏共用
+    theme/Theme.ets                  统一颜色、字号、圆角（新游戏只从这里取样式）
+    GameRegistry.ets                 游戏注册表（首页按它展示）
+    components/AppTopBar.ets         顶部栏
+    components/BigButton.ets         大圆角按钮
+    components/ColorCard.ets         彩色入口卡片（游戏 / 关卡）
+    components/HandwritingPad.ets    手写板（停笔 0.7 秒自动识别）
+    model/DigitRecognizer.ets        端侧手写数字识别
+  games/headcount/                   游戏一：小屋数人
+    pages/HeadCountHome.ets          选速度、选关卡
+    pages/HeadCountGame.ets          开始 → 动画 → 手写作答 → 结果/回放 → 成绩
+    model/RoundGenerator.ets         出题（A/B 门规则、难度配置）
+    model/StageRenderer.ets          动画时间轴 + Canvas 绘制
 entry/src/main/resources/rawfile/digit_model.bin  识别模型权重（约 400KB）
-tools/train_digit_model.py     模型训练脚本（MNIST + 数据增强）
+tools/train_digit_model.py           模型训练脚本
 ```
+
+## 新增一个游戏
+1. 在 `entry/src/main/ets/games/<游戏id>/pages/` 下写页面，界面只用 `common/` 里的组件和 `Theme`；
+2. 在 `resources/base/profile/main_pages.json` 注册页面路径；
+3. 在 `common/GameRegistry.ets` 的 `GAMES` 里加一行，首页就会出现入口。
 
 ## 重新训练识别模型
 ```bash
