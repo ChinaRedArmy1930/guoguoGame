@@ -44,8 +44,8 @@ struct Index {
 
   build() {
     Column({ space: 20 }) {
-      Text('🏠 小屋数人')
-        .fontSize(40)
+      Text('🧠 顺时针摩擦前额叶')
+        .fontSize(30)
         .fontWeight(FontWeight.Bold)
         .fontColor('#33415C')
         .margin({ top: 48 })
