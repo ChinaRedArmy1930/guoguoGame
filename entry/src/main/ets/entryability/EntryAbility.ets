@@ -13,6 +13,13 @@ export default class EntryAbility extends UIAbility {
         hilog.error(0x0000, 'HeadCount', 'Failed to load content: %{public}s', JSON.stringify(err));
         return;
       }
+      try {
+        windowStage.getMainWindowSync().setWindowSystemBarProperties({
+          statusBarContentColor: '#000000'
+        });
+      } catch (e) {
+        hilog.warn(0x0000, 'HeadCount', 'setWindowSystemBarProperties skipped');
+      }
     });
   }
 }

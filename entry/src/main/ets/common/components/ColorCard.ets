@@ -8,7 +8,7 @@ export struct ColorCard {
   @Prop desc: string = '';
   @Prop color: string = Colors.accents[0];
   @Prop badge: string = '';
-  @Prop enabled: boolean = true;
+  @Prop isEnabled: boolean = true;
   onTap: () => void = () => {
   };
 
@@ -47,11 +47,11 @@ export struct ColorCard {
     }
     .width('100%')
     .padding(20)
-    .backgroundColor(this.enabled ? this.color : '#BFC6D1')
+    .backgroundColor(this.isEnabled ? this.color : '#BFC6D1')
     .borderRadius(Sizes.radiusCard)
     .shadow({ radius: 12, color: '#22000000', offsetY: 4 })
     .onClick(() => {
-      if (this.enabled) {
+      if (this.isEnabled) {
         this.onTap();
       }
     })

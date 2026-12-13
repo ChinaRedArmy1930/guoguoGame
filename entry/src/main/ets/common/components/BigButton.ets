@@ -5,7 +5,7 @@ import { Colors, Sizes } from '../theme/Theme';
 export struct BigButton {
   @Prop text: string = '';
   @Prop color: string = Colors.primary;
-  @Prop enabled: boolean = true;
+  @Prop isEnabled: boolean = true;
   onTap: () => void = () => {
   };
 
@@ -17,10 +17,10 @@ export struct BigButton {
       .height(Sizes.buttonHeight)
       .width('100%')
       .backgroundColor(this.color)
-      .opacity(this.enabled ? 1 : 0.45)
+      .opacity(this.isEnabled ? 1 : 0.45)
       .borderRadius(Sizes.buttonHeight / 2)
       .onClick(() => {
-        if (this.enabled) {
+        if (this.isEnabled) {
           this.onTap();
         }
       })

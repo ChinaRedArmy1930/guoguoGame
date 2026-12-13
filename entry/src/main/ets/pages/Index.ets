@@ -1,4 +1,3 @@
-import { router } from '@kit.ArkUI';
 import { GAMES, GameInfo } from '../common/GameRegistry';
 import { ColorCard } from '../common/components/ColorCard';
 import { Colors, Sizes } from '../common/theme/Theme';
@@ -29,9 +28,9 @@ struct Index {
               desc: g.desc,
               color: g.color,
               badge: g.skill,
-              enabled: g.available(),
+              isEnabled: g.available(),
               onTap: () => {
-                router.pushUrl({ url: g.route });
+                this.getUIContext().getRouter().pushUrl({ url: g.route });
               }
             })
           }
@@ -41,6 +40,7 @@ struct Index {
       .layoutWeight(1)
       .padding({ left: 24, right: 24, bottom: 24 })
       .scrollBar(BarState.Off)
+      .edgeEffect(EdgeEffect.Spring)
     }
     .width('100%')
     .height('100%')

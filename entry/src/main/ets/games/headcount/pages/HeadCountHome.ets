@@ -1,4 +1,3 @@
-import { router } from '@kit.ArkUI';
 import { Stage } from '../model/RoundGenerator';
 import { Speed } from '../model/StageRenderer';
 import { GameParams } from '../model/GameParams';
@@ -76,7 +75,7 @@ struct HeadCountHome {
             desc: item.desc,
             color: item.color,
             onTap: () => {
-              router.pushUrl({
+              this.getUIContext().getRouter().pushUrl({
                 url: 'games/headcount/pages/HeadCountGame',
                 params: new GameParams(item.stage, this.speed)
               });

@@ -1,4 +1,3 @@
-import { router } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { Stage } from '../model/RoundGenerator';
@@ -32,6 +31,7 @@ struct HeadCountGame {
   @State lastCorrect: boolean = false;
   @State lastAnswer: number = -1;
   @State clearSignal: number = 0;
+  @State isWriting: boolean = false;
 
   private stage: Stage = Stage.SingleDoor;
   private speed: Speed = Speed.Normal;
@@ -46,7 +46,7 @@ struct HeadCountGame {
   private startTs: number = 0;
 
   aboutToAppear(): void {
-    const params = router.getParams() as GameParams | undefined;
+    const params = this.getUIContext().getRouter().getParams() as GameParams | undefined;
     if (params !== undefined) {
       this.stage = params.stage;
       this.speed = params.speed;
@@ -61,7 +61,11 @@ struct HeadCountGame {
 
   private loadRecognizer(): void {
     try {
-      const raw: Uint8Array = getContext(this).resourceManager.getRawFileContentSync('digit_model.bin');
+      const hostCtx = this.getUIContext().getHostContext();
+      if (hostCtx === undefined) {
+        return;
+      }
+      const raw: Uint8Array = hostCtx.resourceManager.getRawFileContentSync('digit_model.bin');
       // 拷贝一份，保证 Float32Array 的字节对齐
       const buf: ArrayBuffer = raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.byteLength);
       this.recognizer = new DigitRecognizer(new Float32Array(buf));
@@ -73,6 +77,7 @@ struct HeadCountGame {
   private newRound(): void {
     this.cur = new RoundBundle(this.stage, this.roundIndex, this.speed);
     this.recognizedText = '';
+    this.isWriting = false;
     this.lastAnswer = -1;
     this.hint = '用手指在下面写出答案';
     this.phase = Phase.Ready;
@@ -92,6 +97,7 @@ struct HeadCountGame {
           this.phase = Phase.Result;
         } else {
           this.clearSignal++;
+          this.isWriting = false;
           this.phase = Phase.Answer;
         }
         return;
@@ -118,6 +124,7 @@ struct HeadCountGame {
   }
 
   private onRecognized(result: RecognitionResult): void {
+    this.isWriting = false;
     if (result.tooMany) {
       this.recognizedText = '';
       this.hint = '最多写两位数哦，擦掉重写吧';
@@ -133,7 +140,7 @@ struct HeadCountGame {
   }
 
   private submit(): void {
-    if (this.recognizedText.length === 0) {
+    if (this.isWriting || this.recognizedText.length === 0) {
       return;
     }
     this.lastAnswer = parseInt(this.recognizedText);
@@ -198,6 +205,10 @@ struct HeadCountGame {
       HandwritingPad({
         recognizer: this.recognizer,
         clearSignal: this.clearSignal,
+        onWritingStart: () => {
+          this.isWriting = true;
+          this.hint = '正在看你写的字…';
+        },
         onResult: (r: RecognitionResult) => this.onRecognized(r)
       })
         .layoutWeight(1)
@@ -209,6 +220,7 @@ struct HeadCountGame {
           color: Colors.neutral,
           onTap: () => {
             this.clearSignal++;
+            this.isWriting = false;
             this.recognizedText = '';
             this.hint = '用手指在下面写出答案';
           }
@@ -217,7 +229,7 @@ struct HeadCountGame {
         BigButton({
           text: '就是它',
           color: Colors.success,
-          enabled: this.recognizedText.length > 0,
+          isEnabled: !this.isWriting && this.recognizedText.length > 0,
           onTap: () => this.submit()
         })
           .layoutWeight(1)
@@ -273,7 +285,7 @@ struct HeadCountGame {
       Row({ space: 16 }) {
         BigButton({ text: '再来一轮', color: Colors.primary, onTap: () => this.restart() })
           .layoutWeight(1)
-        BigButton({ text: '返回', color: Colors.neutral, onTap: () => router.back() })
+        BigButton({ text: '返回', color: Colors.neutral, onTap: () => this.getUIContext().getRouter().back() })
           .layoutWeight(1)
       }
       .width('100%')

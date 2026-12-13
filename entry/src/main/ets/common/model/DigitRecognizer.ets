@@ -96,6 +96,8 @@ const STROKE_RADIUS = 1.0;
 const STROKE_FALLOFF = 1.0;
 const MAX_DIGITS = 2;
 
+const MIN_DIGIT_SPAN = 12;
+
 export class DigitRecognizer {
   private w1: Float32Array;
   private b1: Float32Array;
@@ -119,7 +121,16 @@ export class DigitRecognizer {
     if (nonEmpty.length === 0) {
       return result;
     }
-    const groups = DigitRecognizer.segment(nonEmpty);
+    const groups = DigitRecognizer.segment(nonEmpty).filter((g: Stroke[]) => {
+      const b = new Box();
+      for (const s of g) {
+        b.addStroke(s);
+      }
+      return Math.max(b.width(), b.height()) >= MIN_DIGIT_SPAN;
+    });
+    if (groups.length === 0) {
+      return result;
+    }
     if (groups.length > MAX_DIGITS) {
       result.tooMany = true;
       return result;

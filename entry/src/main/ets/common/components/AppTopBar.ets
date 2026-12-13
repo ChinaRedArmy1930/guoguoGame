@@ -1,4 +1,3 @@
-import { router } from '@kit.ArkUI';
 import { Colors, Sizes } from '../theme/Theme';
 
 /** 统一的顶部栏：左边返回，中间标题，右边可选的小字（如得分） */
@@ -16,7 +15,7 @@ export struct AppTopBar {
         .width(80)
         .onClick(() => {
           if (this.showBack) {
-            router.back();
+            this.getUIContext().getRouter().back();
           }
         })
       Text(this.title)

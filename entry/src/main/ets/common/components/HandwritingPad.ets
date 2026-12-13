@@ -8,6 +8,9 @@ import { Colors, Sizes } from '../theme/Theme';
 @Component
 export struct HandwritingPad {
   recognizer: DigitRecognizer | null = null;
+  /** 落笔开始写字时的回调（用于锁定提交按钮，防止交出上一笔的旧结果） */
+  onWritingStart: () => void = () => {
+  };
   /** 识别完成回调；result.digits 为空表示画板是空的 */
   onResult: (result: RecognitionResult) => void = () => {
   };
@@ -18,7 +21,7 @@ export struct HandwritingPad {
   private strokes: Stroke[] = [];
   private current: Stroke | null = null;
   private timerId: number = -1;
-  private readonly idleMs: number = 700;
+  private readonly idleMs: number = 260;
 
   aboutToDisappear(): void {
     this.cancelTimer();
@@ -89,13 +92,30 @@ export struct HandwritingPad {
   }
 
   private handleTouch(event: TouchEvent): void {
-    if (event.touches.length === 0) {
+    if (event.type === TouchType.Up || event.type === TouchType.Cancel) {
+      if (this.current !== null && event.changedTouches.length > 0) {
+        const up = event.changedTouches[0];
+        const pts = this.current.points;
+        const last = pts[pts.length - 1];
+        if (Math.abs(last.x - up.x) + Math.abs(last.y - up.y) >= 2) {
+          pts.push(new Point(up.x, up.y));
+        }
+      }
+      this.current = null;
+      this.redraw();
+      this.scheduleRecognize();
       return;
     }
-    const x = event.touches[0].x;
-    const y = event.touches[0].y;
+    const touch: TouchObject | null = event.touches.length > 0 ? event.touches[0] :
+      (event.changedTouches.length > 0 ? event.changedTouches[0] : null);
+    if (touch === null) {
+      return;
+    }
+    const x = touch.x;
+    const y = touch.y;
     if (event.type === TouchType.Down) {
       this.cancelTimer();
+      this.onWritingStart();
       const s = new Stroke();
       s.points.push(new Point(x, y));
       this.strokes.push(s);
@@ -113,9 +133,6 @@ export struct HandwritingPad {
         this.ctx.lineTo(x, y);
         this.ctx.stroke();
       }
-    } else if (event.type === TouchType.Up || event.type === TouchType.Cancel) {
-      this.current = null;
-      this.scheduleRecognize();
     }
   }
 
